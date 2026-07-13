@@ -27,6 +27,26 @@ def get_users(db: Session = Depends(get_db)):
     users = db.query(models.User).all()
     return users
 
+# update
+@app.put("/users/{user_id}", response_model=schemas.UserResponse)
+def update_user(
+    user_id: int,
+    user: schemas.UserCreate,
+    db: Session = Depends(get_db)
+):
+    existing_user = db.query(models.User).filter(models.User.id == user_id).first()
+
+    if not existing_user:
+        return {"error": "User not found"}
+
+    existing_user.username = user.username
+    existing_user.password = user.password
+
+    db.commit()
+    db.refresh(existing_user)
+
+    return existing_user
+
 
 # Purpose of each file (not the code inside)
 # File	What to remember
